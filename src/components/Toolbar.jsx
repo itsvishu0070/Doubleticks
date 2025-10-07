@@ -1,6 +1,8 @@
+
 import React, { useRef, useEffect } from "react";
 
-// SVG Icons (could also be in their own file)
+// --- SVG ICONS ---
+// These are stateless functional components that render SVG icons.
 const FilterIcon = () => (
   <svg
     width="14"
@@ -32,10 +34,24 @@ const SearchIcon = () => (
   </svg>
 );
 
+/**
+ * Toolbar Component
+ * Displays the main header, search input, and filter button.
+ * @param {object} props - Component props
+ * @param {string} props.searchTerm - The current value of the search input.
+ * @param {function} props.setSearchTerm - Function to update the search term state in the parent component.
+ * @param {number} props.customerCount - The number of customers to display in the header.
+ */
 const Toolbar = ({ searchTerm, setSearchTerm, customerCount }) => {
+  // --- STATE & REFS ---
+  // Manages the visibility of the filter dropdown menu.
   const [isFilterOpen, setIsFilterOpen] = React.useState(false);
+  // A ref to the filter container div to detect outside clicks.
   const filterContainerRef = useRef(null);
 
+  // --- HOOKS ---
+  // This effect adds an event listener to the document to close the filter
+  // dropdown when the user clicks anywhere outside of it.
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (
@@ -46,6 +62,7 @@ const Toolbar = ({ searchTerm, setSearchTerm, customerCount }) => {
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
+    // Cleanup function removes the event listener to prevent memory leaks.
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 

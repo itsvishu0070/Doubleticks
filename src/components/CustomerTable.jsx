@@ -1,3 +1,5 @@
+
+
 import React, { useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 
@@ -18,27 +20,36 @@ const UserIcon = () => (
 );
 
 const CustomerTable = ({ customers, handleSort }) => {
+  // --- STATE & REFS ---
+  // Tracks if the user is actively scrolling to disable hover effects.
   const [isScrolling, setIsScrolling] = useState(false);
+  // Ref for the main scrollable container element.
   const parentRef = useRef(null);
+  // Ref to manage the timeout for detecting when scrolling has stopped.
   const scrollTimeoutRef = useRef(null);
 
+  // --- VIRTUALIZATION HOOK ---
+  // Initializes the virtualizer to efficiently render only the visible rows.
   const rowVirtualizer = useVirtualizer({
     count: customers.length,
     getScrollElement: () => parentRef.current,
     estimateSize: () => 48,
-    overscan: 10,
+    overscan: 10, // Renders 10 extra items above/below the viewport for smoother scrolling.
   });
 
+  // --- EVENT HANDLERS ---
+  // Detects scroll events to temporarily disable row hover effects.
   const onScroll = () => {
     setIsScrolling(true);
     clearTimeout(scrollTimeoutRef.current);
     scrollTimeoutRef.current = setTimeout(() => {
       setIsScrolling(false);
-    }, 150);
+    }, 150); // A 150ms delay is used to determine if scrolling has stopped.
   };
 
   return (
     <div className="list-view-wrapper">
+      {/* The static header for the table columns. */}
       <div className="table-header">
         <div className="header-cell checkbox-cell">
           <input type="checkbox" />
@@ -74,11 +85,14 @@ const CustomerTable = ({ customers, handleSort }) => {
           Added by
         </div>
       </div>
+
+      {/* The scrollable container for the virtualized rows. */}
       <div
         ref={parentRef}
         className={`list-container ${isScrolling ? "disable-hover" : ""}`}
         onScroll={onScroll}
       >
+        {/* This inner div is given a total height equal to all rows combined, creating the scrollbar. */}
         <div
           style={{
             height: `${rowVirtualizer.getTotalSize()}px`,
@@ -86,6 +100,7 @@ const CustomerTable = ({ customers, handleSort }) => {
             position: "relative",
           }}
         >
+          {/* Map over the virtual items provided by the hook, not the full customer list. */}
           {rowVirtualizer.getVirtualItems().map((virtualItem) => {
             const customer = customers[virtualItem.index];
             return (
@@ -125,6 +140,7 @@ const CustomerTable = ({ customers, handleSort }) => {
                 </div>
                 <div className="row-cell added-by-cell">
                   <UserIcon />
+                  {/* Truncate the name if it's too long to display. */}
                   <span>
                     {customer.addedBy.length > 20
                       ? `${customer.addedBy.slice(0, 20)}...`
@@ -141,5 +157,3 @@ const CustomerTable = ({ customers, handleSort }) => {
 };
 
 export default CustomerTable;
-
-
